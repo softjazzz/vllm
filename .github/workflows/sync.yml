@@ -1,0 +1,13 @@
+name: Sync vLLM to Tencent TCR
+on: [workflow_dispatch]
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to TCR
+        run: echo "${{ secrets.TCR_PASS }}" | docker login ccr.ccs.tencentyun.com -u "${{ secrets.TCR_USER }}" --password-stdin
+      - name: Pull and Push
+        run: |
+          docker pull --platform linux/amd64 vllm/vllm-openai:v0.34.0
+          docker tag vllm/vllm-openai:v0.34.0 ccr.ccs.tencentyun.com/vllm1/vllm:v0.34.0
+          docker push ccr.ccs.tencentyun.com/vllm1/vllm:v0.34.0
