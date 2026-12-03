@@ -4,10 +4,12 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - name: Login to TCR
-        run: echo "${{ secrets.TCR_PASS }}" | docker login ccr.ccs.tencentyun.com -u "${{ secrets.TCR_USER }}" --password-stdin
-      - name: Pull and Push
+      - name: Install skopeo
+        run: sudo apt-get update && sudo apt-get install -y skopeo
+      - name: Copy Image Directly to TCR
         run: |
-          docker pull --platform linux/amd64 vllm/vllm-openai:v0.34.0
-          docker tag vllm/vllm-openai:v0.34.0 ccr.ccs.tencentyun.com/vllm1/vllm:v0.34.0
-          docker push ccr.ccs.tencentyun.com/vllm1/vllm:v0.34.0
+          skopeo copy --override-os linux --override-arch amd64 \
+            --retry-times 5 \
+            --dest-creds "${{ secrets.TCR_USER }}:${{ secrets.TCR_PASS }}" \
+            docker://vllm/vllm-openai:v0.34.0 \
+            docker://ccr.ccs.tencentyun.com/vllm1/vllm:v0.34.0
